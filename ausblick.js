@@ -1,12 +1,38 @@
 /* Vorhersage, DWD-Warnungen, Sonne/Mond und Regenradar für Wincheringen-Mont. Wird von index.html und instrumente.html eingebunden. */
 (function(){
 "use strict";
-var CSS="#warn,#outlook,#hourly{--a-card:var(--surface,var(--panel,#fff));--a-card2:var(--surface2,var(--panel2,#eee));--a-ink:var(--ink,#111);--a-ink2:var(--ink2,var(--mute,#666));--a-mute:var(--mute,#777);--a-line:var(--line,rgba(128,128,128,.25));--a-rain:var(--c-rain,#7fb2ff);--a-sun:var(--c-sun,#e8c34a);--a-wind:var(--c-wind,#7fb2e8);--a-track:var(--track,rgba(128,128,128,.3));--a-warn:var(--warn,#d6a100);--a-serious:var(--serious,#e8883a);--a-crit:var(--crit,#e5655f);--a-ext:var(--ext,#a794d6);--a-disp:var(--disp,var(--font,system-ui,sans-serif));--a-body:var(--body,var(--font,system-ui,sans-serif))}\n#warn,#outlook,#hourly{font-family:var(--a-body);color:var(--a-ink)}\n.ol .card{background:var(--a-card);border:1px solid var(--a-line);border-radius:16px;padding:16px 18px;min-width:0}\n.ol #ol-radar{height:340px;border-radius:12px;overflow:hidden;border:1px solid var(--a-line);background:var(--a-card2)}\n.ol .leaflet-container{font-family:var(--a-body)}\n/* Vorhersage, Warnungen, Sonne und Mond */\n#warn{margin-top:12px;display:grid;gap:10px}\n.wcard{background:var(--a-card);border:1px solid var(--a-line);border-left:6px solid var(--a-warn);border-radius:14px;padding:12px 14px}\n.wcard.s-moderate{border-left-color:var(--a-serious)}\n.wcard.s-severe{border-left-color:var(--a-crit)}\n.wcard.s-extreme{border-left-color:var(--a-ext)}\n.wcard b{display:block;font-size:15px}\n.wcard .when{font-size:13px;color:var(--a-ink2);margin-top:2px}\n.wcard details{margin-top:6px;font-size:14px;color:var(--a-ink2)}\n.wcard summary{cursor:pointer;font-weight:600;color:var(--a-wind)}\n.wcard p{margin:6px 0 0;line-height:1.45}\n.ol{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}\n.ol .full{grid-column:1/-1}\n@media (max-width:640px){.ol{grid-template-columns:1fr}}\n.ol h2{margin:0 0 10px;font-family:var(--a-disp);font-size:16px}\n.ol .chipok{display:inline-block;margin-left:8px;font:600 12px var(--a-body);padding:2px 9px;border-radius:999px;background:var(--a-card2);color:var(--a-ink2);vertical-align:middle}\n.hours{display:flex;gap:2px;overflow-x:auto;padding-bottom:8px;margin:0 -4px;-webkit-overflow-scrolling:touch}\n.hr{flex:0 0 54px;text-align:center;padding:6px 2px;border-radius:12px}\n.hr.now{background:var(--a-card2)}\n.hr .t{font-size:12px;color:var(--a-mute);font-weight:600}\n.hr .i{font-size:24px;line-height:1.3}\n.hr .d{font-family:var(--a-disp);font-weight:700;font-size:16px}\n.hr .p{font-size:11px;font-weight:700;color:var(--a-rain);min-height:14px}\n.days{display:grid;gap:2px;margin-top:6px}\n.day{display:grid;grid-template-columns:62px 30px 1fr;align-items:center;gap:8px;padding:7px 4px;border-top:1px solid var(--a-line)}\n.day:first-child{border-top:none}\n.day .n{font-weight:700;font-size:15px}\n.day .i{font-size:24px;text-align:center}\n.day .m{min-width:0}\n.day .x{font-size:12px;color:var(--a-ink2);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}\n.day .x .r{color:var(--a-rain);font-weight:700}\n.rng{display:grid;grid-template-columns:34px 1fr 34px;align-items:center;gap:8px;margin-top:3px;font-family:var(--a-disp);font-weight:700;font-size:14px}\n.rng span:first-child{text-align:right;color:var(--a-mute)}\n.rng .tr{position:relative;height:7px;border-radius:999px;background:var(--a-track)}\n.rng .bar{position:absolute;top:0;bottom:0;border-radius:999px;background:linear-gradient(90deg,var(--a-wind),var(--a-sun))}\n.sm{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:center}\n.sm .big{font-size:44px;line-height:1;grid-row:span 3}\n.sm div{font-size:14px;color:var(--a-ink2)}\n.sm b{color:var(--a-ink);font-family:var(--a-disp)}\n.olnote{font-size:12px;color:var(--a-mute);margin-top:4px}\n";
+var CSS="#places,#warn,#outlook,#hourly{--a-card:var(--surface,var(--panel,#fff));--a-card2:var(--surface2,var(--panel2,#eee));--a-ink:var(--ink,#111);--a-ink2:var(--ink2,var(--mute,#666));--a-mute:var(--mute,#777);--a-line:var(--line,rgba(128,128,128,.25));--a-rain:var(--c-rain,#7fb2ff);--a-sun:var(--c-sun,#e8c34a);--a-wind:var(--c-wind,#7fb2e8);--a-track:var(--track,rgba(128,128,128,.3));--a-warn:var(--warn,#d6a100);--a-serious:var(--serious,#e8883a);--a-crit:var(--crit,#e5655f);--a-ext:var(--ext,#a794d6);--a-disp:var(--disp,var(--font,system-ui,sans-serif));--a-body:var(--body,var(--font,system-ui,sans-serif))}\n#places,#warn,#outlook,#hourly{font-family:var(--a-body);color:var(--a-ink)}\n.ol .card{background:var(--a-card);border:1px solid var(--a-line);border-radius:16px;padding:16px 18px;min-width:0}\n.ol #ol-radar{height:340px;border-radius:12px;overflow:hidden;border:1px solid var(--a-line);background:var(--a-card2)}\n.ol .leaflet-container{font-family:var(--a-body)}\n/* Vorhersage, Warnungen, Sonne und Mond */\n#warn{margin-top:12px;display:grid;gap:10px}\n.wcard{background:var(--a-card);border:1px solid var(--a-line);border-left:6px solid var(--a-warn);border-radius:14px;padding:12px 14px}\n.wcard.s-moderate{border-left-color:var(--a-serious)}\n.wcard.s-severe{border-left-color:var(--a-crit)}\n.wcard.s-extreme{border-left-color:var(--a-ext)}\n.wcard b{display:block;font-size:15px}\n.wcard .when{font-size:13px;color:var(--a-ink2);margin-top:2px}\n.wcard details{margin-top:6px;font-size:14px;color:var(--a-ink2)}\n.wcard summary{cursor:pointer;font-weight:600;color:var(--a-wind)}\n.wcard p{margin:6px 0 0;line-height:1.45}\n.ol{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}\n.ol .full{grid-column:1/-1}\n@media (max-width:640px){.ol{grid-template-columns:1fr}}\n.ol h2{margin:0 0 10px;font-family:var(--a-disp);font-size:16px}\n.ol .chipok{display:inline-block;margin-left:8px;font:600 12px var(--a-body);padding:2px 9px;border-radius:999px;background:var(--a-card2);color:var(--a-ink2);vertical-align:middle}\n.hours{display:flex;gap:2px;overflow-x:auto;padding-bottom:8px;margin:0 -4px;-webkit-overflow-scrolling:touch}\n.hr{flex:0 0 54px;text-align:center;padding:6px 2px;border-radius:12px}\n.hr.now{background:var(--a-card2)}\n.hr .t{font-size:12px;color:var(--a-mute);font-weight:600}\n.hr .i{font-size:24px;line-height:1.3}\n.hr .d{font-family:var(--a-disp);font-weight:700;font-size:16px}\n.hr .p{font-size:11px;font-weight:700;color:var(--a-rain);min-height:14px}\n.days{display:grid;gap:2px;margin-top:6px}\n.day{display:grid;grid-template-columns:62px 30px 1fr;align-items:center;gap:8px;padding:7px 4px;border-top:1px solid var(--a-line)}\n.day:first-child{border-top:none}\n.day .n{font-weight:700;font-size:15px}\n.day .i{font-size:24px;text-align:center}\n.day .m{min-width:0}\n.day .x{font-size:12px;color:var(--a-ink2);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}\n.day .x .r{color:var(--a-rain);font-weight:700}\n.rng{display:grid;grid-template-columns:34px 1fr 34px;align-items:center;gap:8px;margin-top:3px;font-family:var(--a-disp);font-weight:700;font-size:14px}\n.rng span:first-child{text-align:right;color:var(--a-mute)}\n.rng .tr{position:relative;height:7px;border-radius:999px;background:var(--a-track)}\n.rng .bar{position:absolute;top:0;bottom:0;border-radius:999px;background:linear-gradient(90deg,var(--a-wind),var(--a-sun))}\n.sm{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:center}\n.sm .big{font-size:44px;line-height:1;grid-row:span 3}\n.sm div{font-size:14px;color:var(--a-ink2)}\n.sm b{color:var(--a-ink);font-family:var(--a-disp)}\n.olnote{font-size:12px;color:var(--a-mute);margin-top:4px}\n";
 var st=document.createElement("style");st.textContent=CSS+".rctl{display:flex;align-items:center;gap:10px;margin-top:8px}\n.rctl button{flex:none;width:40px;height:36px;border-radius:10px;border:1px solid var(--a-line);background:var(--a-card2);color:var(--a-ink);font-size:16px;cursor:pointer}\n.rctl input{flex:1;min-width:0}\n.rctl span{flex:none;min-width:84px;text-align:right;font-weight:700;font-size:14px}\n.rmode{display:flex;gap:6px;margin:0 0 10px}\n.rmode button{padding:7px 13px;border-radius:999px;border:1px solid var(--a-line);background:var(--a-card2);color:var(--a-ink);font:600 13px var(--a-body);cursor:pointer}\n.rmode button.on{background:var(--a-wind);border-color:transparent;color:#fff}\n.rmode{flex-wrap:wrap}\n.rmode select{flex:1;min-width:180px;max-width:100%;padding:7px 10px;border-radius:10px;border:1px solid var(--a-line);background:var(--a-card2);color:var(--a-ink);font:600 13px var(--a-body)}";document.head.appendChild(st);
 var app=document.getElementById("app");
 if(!document.getElementById("warn")){var w=document.createElement("div");w.id="warn";(app&&app.parentNode?app.parentNode.insertBefore(w,app):document.body.appendChild(w));}
 if(!document.getElementById("outlook")){var o=document.createElement("div");o.id="outlook";(app&&app.parentNode?app.parentNode.insertBefore(o,app.nextSibling):document.body.appendChild(o));}
-var LAT=49.61, LON=6.40, TZ="Europe/Berlin";   // Wincheringen
+/* ---------- Orte: Wincheringen (mit Station) und gespeicherte weitere Orte ----------
+   Der gewählte Ort steht als #ort=<id> in der Adresse, die Liste in localStorage. Beim Wechsel wird die Seite
+   neu geladen: So können Stationswerte oder verspätete Antworten nie unter einem anderen Ort erscheinen. */
+var HOMEP={id:"home",n:"Wincheringen",lat:49.61,lon:6.40,tz:"Europe/Berlin"}, MAXP=8;
+function validPlace(p){
+  if(!p||!p.id||!p.n||typeof p.lat!=="number"||typeof p.lon!=="number"||typeof p.tz!=="string") return false;
+  try{ new Intl.DateTimeFormat("de-DE",{timeZone:p.tz}); return true; }catch(e){ return false; }
+}
+function savedPlaces(){
+  try{ var a=JSON.parse(localStorage.getItem("orte_v1")||"[]"); return Array.isArray(a)?a.filter(validPlace).slice(0,MAXP):[]; }catch(e){ return []; }
+}
+function storePlaces(a){ try{ localStorage.setItem("orte_v1",JSON.stringify(a)); return true; }catch(e){ return false; } }
+var PLACE=(function(){
+  var m=/[#&]ort=([^&]+)/.exec(location.hash), id=m?m[1]:"";
+  return savedPlaces().filter(function(p){ return String(p.id)===id; })[0]||HOMEP;
+})();
+var HOME=PLACE===HOMEP, LAT=PLACE.lat, LON=PLACE.lon, TZ=PLACE.tz, HASRADAR=true;
+function goPlace(id){
+  history.replaceState(null,"",location.pathname+location.search+(id==="home"?"":"#ort="+id));
+  location.reload();
+}
+// Kurzer Zwischenspeicher je Ort (10 Minuten, gleicher Tag), damit das Durchblättern ohne Wartezeit geht
+function cacheGet(k){
+  try{ var c=JSON.parse(sessionStorage.getItem(k+":"+PLACE.id)||"null");
+    return c&&Date.now()-c.at<10*60*1000&&c.j.daily.time[0]===nowLocal().slice(0,10)?c:null; }catch(e){ return null; }
+}
+function cachePut(k,j){ try{ sessionStorage.setItem(k+":"+PLACE.id,JSON.stringify({at:Date.now(),j:j})); }catch(e){} }
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function r(v){return Math.round(v)}
@@ -346,7 +372,7 @@ function refreshRadar(){
     loadProg().then(function(P){ if(pm===rReq){ buildProg(P); info(); } }).catch(function(){
       if(pm!==rReq) return;
       clearLayers(); rStop(); $("rctl").hidden=true; $("rdays").hidden=true; $("rleg").hidden=true; $("rkind").hidden=true;
-      var e=$("rinfo"); if(e) e.textContent="Die Modellprognose ist gerade nicht verfügbar. Bitte später erneut versuchen oder auf „Regenradar“ wechseln.";
+      var e=$("rinfo"); if(e) e.textContent="Die Modellprognose ist gerade nicht verfügbar. Bitte später erneut versuchen"+(HASRADAR?" oder auf „Regenradar“ wechseln.":".");
     });
     return;
   }
@@ -354,7 +380,7 @@ function refreshRadar(){
   (sat?fetchSatTimes():fetchRadarFrames().then(function(fr){ return {times:fr.map(function(f){return f.t}),meta:fr}; })).then(function(t){ if(my===rReq){ if(sat) buildFrames(t); else buildFrames(t.times,t.meta); info(); } })
   .catch(function(){
     if(my!==rReq) return;
-    if(sat){ clearLayers(); rStop(); $("rctl").hidden=true; var e=$("rinfo"); if(e) e.textContent="Das Satellitenbild ist gerade nicht verfügbar. Bitte später erneut versuchen oder auf „Regenradar“ wechseln."; }
+    if(sat){ clearLayers(); rStop(); $("rctl").hidden=true; var e=$("rinfo"); if(e) e.textContent="Das Satellitenbild ist gerade nicht verfügbar. Bitte später erneut versuchen"+(HASRADAR?" oder auf „Regenradar“ wechseln.":"."); }
     else if(!rLayers.length&&!rStatic) buildFrames([]);
   });
 }
@@ -370,18 +396,39 @@ function setMode(m){
   radarMap._userStopped=(m==="prog");
   refreshRadar();
 }
+function radarCovers(){   // fragt das DWD-Radar, ob es am Ort Daten hat (-999 oder nichts = nicht abgedeckt)
+  if(HOME) return Promise.resolve(true);
+  var d=0.05, u=WMS_URL+"?service=WMS&version=1.1.1&request=GetFeatureInfo&layers=dwd:Niederschlagsradar&query_layers=dwd:Niederschlagsradar&srs=EPSG:4326&bbox="+
+    [LON-d,LAT-d,LON+d,LAT+d].join(",")+"&width=11&height=11&x=5&y=5&info_format=application/json";
+  return fetch(u).then(function(x){ return x.json(); }).then(function(j){
+    var p=j.features&&j.features[0]&&j.features[0].properties; return !!p&&p.RV_ANALYSIS>-900;
+  }).catch(function(){ return false; });
+}
+function startMap(){
+  if(HOME){ refreshRadar(); return; }
+  radarCovers().then(function(ok){
+    HASRADAR=ok; if(ok){ refreshRadar(); return; }
+    document.querySelector('.rmode [data-m="radar"]').hidden=true;
+    // Das Prognoseraster braucht viele Abfragen: erst laden, wenn die Karte in Sicht kommt
+    var go=function(){ if(rMode==="radar") setMode("prog"); }, e=$("rinfo");
+    if(e) e.textContent="Das DWD-Regenradar reicht nicht bis hierher. Stattdessen erscheint die Prognosekarte.";
+    if(!("IntersectionObserver" in window)){ go(); return; }
+    var io=new IntersectionObserver(function(en){ if(en[0].isIntersecting){ io.disconnect(); go(); } },{rootMargin:"200px"});
+    io.observe($("ol-radar"));
+  });
+}
 function initRadar(){
   function go(){
     if(!window.L||!$("ol-radar")) return;
     radarMap=L.map("ol-radar",{scrollWheelZoom:false,zoomControl:true}).setView([LAT,LON],8);
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:12,attribution:"© OpenStreetMap"}).addTo(radarMap);
-    L.circleMarker([LAT,LON],{radius:6,color:"#fff",weight:2,fillColor:"#d03b3b",fillOpacity:1}).addTo(radarMap).bindTooltip("Wincheringen-Mont");
+    L.circleMarker([LAT,LON],{radius:6,color:"#fff",weight:2,fillColor:"#d03b3b",fillOpacity:1}).addTo(radarMap).bindTooltip(HOME?"Wincheringen-Mont":esc(PLACE.n));
     $("rplay").addEventListener("click",function(){ if(rPlaying){ radarMap._userStopped=true; rStop(); } else { radarMap._userStopped=false; rPlay(); } });
     $("rslide").addEventListener("input",function(){ radarMap._userStopped=true; rStop(); rShow(+this.value); });
     var bs=document.querySelectorAll(".rmode button"); for(var i=0;i<bs.length;i++) bs[i].addEventListener("click",function(){ setMode(this.getAttribute("data-m")); });
     $("rsat").addEventListener("change",function(){ try{ localStorage.setItem("sat_layer",this.value); }catch(e){} radarMap._userStopped=false; refreshRadar(); });
-    refreshRadar();
-    setInterval(function(){ if(!document.hidden) refreshRadar(); },5*60*1000);
+    startMap();
+    setInterval(function(){ if(!document.hidden&&(HASRADAR||rMode!=="radar")) refreshRadar(); },5*60*1000);
   }
   if(window.L){ go(); return; }
   var l=document.createElement("link");l.rel="stylesheet";l.href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";document.head.appendChild(l);
@@ -762,7 +809,7 @@ function fcSlots(k,p){
   if(ARC) ARC.hours.forEach(function(r){ ah[r.t]=r; });
   for(var i=i1;i<Math.min(i1+AHEAD,h.time.length);i++){
     var s=i-FC.i0, o={s:s,date:h.time[i].slice(0,10),hr:+h.time[i].slice(11,13),t:null,mm:null,ws:null,dir:null,pop:null,code:null,gust:null,cc:null,rh:null,ft:null,day:h.is_day[i]};
-    if(s>=0){ o.t=h.temperature_2m[i]; o.mm=h.precipitation[i]; o.ws=h.wind_speed_10m[i]; o.dir=h.wind_direction_10m[i]; o.gust=h.wind_gusts_10m[i]; o.cc=h.cloud_cover[i]; o.pop=h.precipitation_probability[i]; o.code=h.weather_code[i]; o.rh=h.relative_humidity_2m[i]; o.ft=h.apparent_temperature?h.apparent_temperature[i]:null; }
+    if(s>=0||!HOME){ o.t=h.temperature_2m[i]; o.mm=h.precipitation[i]; o.ws=h.wind_speed_10m[i]; o.dir=h.wind_direction_10m[i]; o.gust=h.wind_gusts_10m[i]; o.cc=h.cloud_cover[i]; o.pop=h.precipitation_probability[i]; o.code=h.weather_code[i]; o.rh=h.relative_humidity_2m[i]; o.ft=h.apparent_temperature?h.apparent_temperature[i]:null; }
     else{ var rw=ah[nowH+s*3600]; if(rw){ o.t=rw.temp; o.mm=rw.mm; o.ws=rw.wind; o.dir=rw.dir; o.gust=rw.gust; } }
     out.push(o);
   }
@@ -823,7 +870,7 @@ function fcRender(){
     stHtml='<div class="stt">Stündlich ab '+esc(dayWordFor(st.date,today))+', '+pad2(st.hr)+' Uhr</div>'+
       '<div class="tl" data-key="'+key+'"><div class="in" style="width:'+(slots.length*COL)+'px">'+dayrowHtml(slots)+stripHtml(slots)+'</div></div>'+
       '<details class="lgd"'+(LGOPEN?' open':'')+'><summary>Legende</summary>'+
-      '<div class="olnote lg">'+FEELICO+' = gefühlte Temperatur (berücksichtigt Wind, Luftfeuchte und Sonne). Tropfen mit % = Regenwahrscheinlichkeit. LF = Luftfeuchte, die Farbe zeigt, wie gut Wäsche draußen trocknet: <b class="rh d1">gut</b> (bis 65 %), <b class="rh d2">mäßig</b> (bis 80 %), <b class="rh d3">schlecht</b> (darüber oder bei Regen). Regenmenge je Stunde: <b class="m1">gemessen</b> · <b class="m2">vorhergesagt</b> (L/qm). Windpfeil: zeigt, wohin der Wind weht; Farbe von schwarz (schwach) bis rot (stark). Zahl = mittlerer Wind in km/h, in Klammern die Böen in km/h. Im Wettersymbol zeigt die Zahl der Tropfen die Regenmenge: 1 Tropfen = ganz wenig, 7 Tropfen = Starkregen. Bereits vergangene Stunden zeigen die Messwerte der Station.</div></details>';
+      '<div class="olnote lg">'+FEELICO+' = gefühlte Temperatur (berücksichtigt Wind, Luftfeuchte und Sonne). Tropfen mit % = Regenwahrscheinlichkeit. LF = Luftfeuchte, die Farbe zeigt, wie gut Wäsche draußen trocknet: <b class="rh d1">gut</b> (bis 65 %), <b class="rh d2">mäßig</b> (bis 80 %), <b class="rh d3">schlecht</b> (darüber oder bei Regen). Regenmenge je Stunde: <b class="m1">gemessen</b> · <b class="m2">vorhergesagt</b> (L/qm). Windpfeil: zeigt, wohin der Wind weht; Farbe von schwarz (schwach) bis rot (stark). Zahl = mittlerer Wind in km/h, in Klammern die Böen in km/h. Im Wettersymbol zeigt die Zahl der Tropfen die Regenmenge: 1 Tropfen = ganz wenig, 7 Tropfen = Starkregen. '+(HOME?'Bereits vergangene Stunden zeigen die Messwerte der Station.':'Bereits vergangene Stunden zeigen Modellwerte.')+'</div></details>';
   }
 
   fcHtml='<section class="card full fc tp"><h2>Vorhersage%CHIP%</h2>'+
@@ -833,7 +880,7 @@ function fcRender(){
     stHtml+
     (P.length?periodDetail(P[selP]):'')+
     m24Html()+
-    '<div class="olnote">Modellvorhersage für Wincheringen · Open-Meteo · Warnungen: DWD über Brightsky. Wind in km/h: mittlere Geschwindigkeit, in Klammern die Böen.</div></section>';
+    '<div class="olnote">Modellvorhersage für '+esc(PLACE.n)+' · Open-Meteo'+(HOME?'':' · Zeiten in Ortszeit')+' · Warnungen: DWD über Brightsky. Wind in km/h: mittlere Geschwindigkeit, in Klammern die Böen.</div></section>';
 
   var sc=document.querySelector("#outlook .dtabs"), left=sc?sc.scrollLeft:0;
   var tl0=document.querySelector("#outlook .fc > .tl"), keyOld=tl0?tl0.getAttribute("data-key"):null, leftOld=tl0?tl0.scrollLeft:0;
@@ -859,11 +906,12 @@ function buildForecast(j){
   renderTop();
 }
 function loadForecast(){
+  var c=lastFc?null:cacheGet("fc"); if(c){ lastFc=c.at; buildForecast(c.j); return; }
   var u="https://api.open-meteo.com/v1/forecast?latitude="+LAT+"&longitude="+LON+
    "&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,dew_point_2m,precipitation_probability,precipitation,weather_code,pressure_msl,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,is_day"+
    "&daily=weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,precipitation_sum,precipitation_probability_max,wind_gusts_10m_max,wind_direction_10m_dominant,sunrise,sunset,daylight_duration,sunshine_duration,uv_index_max"+
    "&timezone="+encodeURIComponent(TZ)+"&forecast_days=7&wind_speed_unit=kmh";
-  fetch(u).then(function(x){if(!x.ok)throw new Error(x.status);return x.json()}).then(function(j){lastFc=Date.now();buildForecast(j)})
+  fetch(u).then(function(x){if(!x.ok)throw new Error(x.status);return x.json()}).then(function(j){lastFc=Date.now();cachePut("fc",j);buildForecast(j)})
    .catch(function(e){ if(!fcHtml){ fcHtml='<section class="card full"><h2>Vorhersage</h2><div class="olnote">Die Vorhersage ist gerade nicht verfügbar ('+esc(e&&e.message?e.message:e)+'). Neuer Versuch in wenigen Minuten.</div></section>'; renderOutlook(); } setTimeout(loadForecast,5*60*1000); });
 }
 $("outlook").addEventListener("click",function(e){
@@ -1046,14 +1094,14 @@ function heroHtml(){
   else if(h.apparent_temperature) ft=h.apparent_temperature[i0];
   var stamp, old=false;
   if(st&&L.ts){ stamp="Messung "+BT.format(new Date(L.ts*1000)).replace(", "," · ")+" Uhr"; old=(Date.now()/1000-L.ts)>1800; }
-  else stamp="Modellwert (Messung nicht verfügbar)";
+  else stamp=HOME?"Modellwert (Messung nicht verfügbar)":"Modellwert für "+(+FC.now.slice(11,13))+" Uhr"+(TZ===HOMEP.tz?"":" Ortszeit");
   var svgI=function(n){return '<svg class="ci" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[n]+'</svg>'};
   var chips='<span class="c2">'+svgI("hum")+r(hum)+' %<small>Feuchte</small></span>'+
     '<span class="c2">'+svgI("gauge")+r(pr)+' hPa</span>'+
     '<span class="c2">'+windRose(wd,18,ws)+r(ws)+' km/h<small>Böen '+r(gu)+'</small></span>'+
     (st&&L.rain!=null?'<span class="c2">'+svgI("drop")+fmtL(L.rain)+' L/qm<small>heute</small></span>':'');
   return '<section class="card full wk"><div class="hz sk-'+w0[2]+'">'+
-    '<div class="hd"><b>Wincheringen-Mont</b><span class="st'+(old?' old':'')+'">'+esc(stamp)+'</span></div>'+
+    '<div class="hd"><b>'+(HOME?'Wincheringen-Mont':esc(PLACE.n))+'</b><span class="st'+(old?' old':'')+'">'+esc(stamp)+'</span></div>'+
     '<div class="bg2"><div><div class="tmp tn" style="color:'+tcol(t)+'">'+num1(t)+'<small>°C</small></div>'+
     (ft!=null?'<div class="tf tn" title="gefühlte Temperatur">'+FEELICO+'<b style="color:'+tcol(ft)+'">'+num1(ft)+'°C</b><small>gefühlt</small></div>':'')+'</div>'+
     '<div class="cw"><div class="e">'+w0[0]+'</div><div class="n">'+esc(w0[1])+'</div></div></div>'+
@@ -1063,10 +1111,10 @@ function heroHtml(){
 
 function stripHtml(slots){
   return '<div class="strip">'+slots.map(function(o){
-    var past=o.s<0, w=past?((o.mm!=null&&o.mm>=0.1)?wxIcon({scope:"hour",mm:o.mm,cc:90,day:0}):null):wxIcon({scope:"hour",mm:o.mm,cc:o.cc,day:o.day,th:o.code>=95,sn:!!SNOWC[o.code],fg:o.code===45||o.code===48});
+    var gone=o.s<0, past=gone&&HOME, w=past?((o.mm!=null&&o.mm>=0.1)?wxIcon({scope:"hour",mm:o.mm,cc:90,day:0}):null):wxIcon({scope:"hour",mm:o.mm,cc:o.cc,day:o.day,th:o.code>=95,sn:!!SNOWC[o.code],fg:o.code===45||o.code===48});
     var mm=(o.mm!=null&&o.mm>=0.05)?'<span>'+fmtL(o.mm)+'</span><span class="u">L/qm</span>':'';
     var wind=o.ws!=null?'<div class="hw">'+(o.dir!=null?windRose(o.dir,20,o.ws):'')+'<span>'+r(o.ws)+(o.gust!=null?' <i class="gs'+(o.gust>=60?' hot':'')+'">('+r(o.gust)+')</i>':'')+'</span></div>':'<div class="hw"></div>';
-    return '<div class="hc'+(past?' past':'')+(o.s===0?' now':'')+'"><div class="hh">'+(o.s===0?'Jetzt':o.hr+' Uhr')+'</div>'+
+    return '<div class="hc'+(gone?' past':'')+(o.s===0?' now':'')+'"><div class="hh">'+(o.s===0?'Jetzt':o.hr+' Uhr')+'</div>'+
       '<div class="hi"'+(w?' title="'+esc(w[1])+'"':'')+'>'+(w?w[0]:'')+'</div>'+
       '<div class="ht tn"'+(o.t!=null?' style="color:'+tcol(o.t)+'"':'')+'>'+(o.t!=null?r(o.t)+'°':'–')+'</div>'+
       '<div class="hf">'+(past?'':feelHtml(o.ft))+'</div>'+
@@ -1088,6 +1136,7 @@ function fromSeries(rows){
   return {hours:hours,latest:l?{ts:l.t,temp:l.temp,hum:l.hum,press:l.press,wind:l.wind,gust:l.gust,dir:null,rain:null}:null};
 }
 function loadArchive(){
+  if(!HOME) return;   // andere Orte haben keine eigene Station
   function done(){lastArc=Date.now();renderTop();fcRender()}
   function ok(x){if(!x.ok)throw new Error(x.status);return x.json()}
   fetch(ARCH+"/api/hourly?hours=24").then(ok).then(function(j){
@@ -1175,11 +1224,12 @@ function renderLong(){
 }
 function dropPathLegend(){return '<svg viewBox="-8 -11 16 22" style="width:12px;height:16px"><path class="dr" d="M0 -9c3 4 5.5 7 5.5 10a5.5 5.5 0 0 1-11 0c0-3 2.5-6 5.5-10z"/></svg>'}
 function loadLong(){
+  var c=LONG?null:cacheGet("fc14"); if(c){ LONG=c.j.daily; LONGERR=false; renderLong(); return; }
   fetch("https://api.open-meteo.com/v1/forecast?latitude="+LAT+"&longitude="+LON+
     "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,sunshine_duration,daylight_duration"+
     "&timezone="+encodeURIComponent(TZ)+"&forecast_days=14")
    .then(function(x){if(!x.ok)throw new Error(x.status);return x.json()})
-   .then(function(j){LONG=j.daily;LONGERR=false;renderLong()})
+   .then(function(j){cachePut("fc14",j);LONG=j.daily;LONGERR=false;renderLong()})
    .catch(function(){ if(!LONG){LONGERR=true;renderLong();} });
 }
 loadLong(); setInterval(loadLong,30*60*1000);
@@ -1227,11 +1277,11 @@ function cloudColor(v){
   }
   return [0,0,0,0];
 }
-var progKind="rain", progData=null;
+var progKind="rain", progData=null, PROGKEY="prog_grid_v2"+(HOME?"":":"+PLACE.id);
 try{ if(localStorage.getItem("prog_kind")==="cloud") progKind="cloud"; }catch(e){}
 function loadProg(){
   try{
-    var c=JSON.parse(localStorage.getItem("prog_grid_v2")||"null");
+    var c=JSON.parse(localStorage.getItem(PROGKEY)||"null");
     if(c&&c.d&&c.lat===LAT&&c.lon===LON&&c.n===PG.n&&Date.now()-c.at<2.5*3600*1000){ progAt=c.at; return Promise.resolve(c.d); }
   }catch(e){}
   var lats=[],lons=[];
@@ -1246,14 +1296,14 @@ function loadProg(){
     if(j.length!==PG.n*PG.n) throw new Error("unvollständig");
     var d={times:j[0].hourly.time,grid:j.map(function(o){ return o.hourly.precipitation.map(function(v){ return v==null?0:Math.round(v*10)/10; }); }),cloud:j.map(function(o){ return (o.hourly.cloud_cover||[]).map(function(v){ return v==null?0:Math.round(v); }); })};
     progAt=Date.now();
-    try{ localStorage.setItem("prog_grid_v2",JSON.stringify({at:progAt,lat:LAT,lon:LON,n:PG.n,d:d})); }catch(e){}
+    try{ localStorage.setItem(PROGKEY,JSON.stringify({at:progAt,lat:LAT,lon:LON,n:PG.n,d:d})); }catch(e){}
     return d;
   });
 }
-function berlinEpoch(str){   // "2026-10-19T14:00" (Berliner Ortszeit) -> Unix-Sekunden
-  var y=+str.slice(0,4), mo=+str.slice(5,7), d=+str.slice(8,10), h=+str.slice(11,13), base=Date.UTC(y,mo-1,d,h)/1000;
-  var ep=base-7200, b=berlin(ep); if(b.date===str.slice(0,10)&&b.hr===h) return ep;
-  return base-3600;
+function berlinEpoch(str){   // "2026-10-19T14:00" (Ortszeit in TZ) -> Unix-Sekunden
+  var base=Date.parse(str.slice(0,13)+":00:00Z")/1000, ep=base;
+  for(var n=0;n<2;n++){ var b=berlin(ep); ep+=base-Date.parse(b.date+"T"+pad2(b.hr)+":00:00Z")/1000; }
+  return ep;
 }
 function progImage(vals,colorFn){
   var n=PG.n, W=96, H=96, cv=document.createElement("canvas"); cv.width=W; cv.height=H;
@@ -1330,7 +1380,9 @@ var SEV={minor:"Wetterwarnung",moderate:"Markante Wetterwarnung",severe:"Unwette
 function tfmt(iso){return new Date(iso).toLocaleString("de-DE",{weekday:"short",day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit",timeZone:TZ})}
 function loadWarn(){
   fetch("https://api.brightsky.dev/alerts?lat="+LAT+"&lon="+LON+"&tz="+encodeURIComponent(TZ))
-   .then(function(x){if(!x.ok)throw new Error(x.status);return x.json()}).then(function(j){
+   .then(function(x){
+     if(x.status===404&&!HOME) $("warn").innerHTML='<div class="olnote">Für '+esc(PLACE.n)+' gibt es hier keine Wetterwarnungen: Der Deutsche Wetterdienst warnt nur für Deutschland.</div>';
+     if(!x.ok)throw new Error(x.status);return x.json()}).then(function(j){
      var a=(j.alerts||[]).filter(function(x){return !x.expires||new Date(x.expires)>new Date()});
      warnOk=a.length===0;
      $("warn").innerHTML=a.map(function(x){
@@ -1342,7 +1394,97 @@ function loadWarn(){
    }).catch(function(){ warnOk=null; renderOutlook(); });
 }
 
-try{ renderOutlook(); loadForecast(); loadWarn(); }
+/* ---------- Ortsleiste: wechseln, blättern, suchen, entfernen ---------- */
+var PLCSS=`
+#places{margin:0 0 12px;font-family:var(--a-body);color:var(--a-ink)}
+.plb{display:flex;align-items:center;gap:6px}
+.plb .list{display:flex;gap:6px;overflow-x:auto;min-width:0;flex:0 1 auto;scrollbar-width:none}
+.plb .list::-webkit-scrollbar{display:none}
+#places button{flex:none;font:600 14px var(--a-body);min-height:38px;padding:7px 13px;border-radius:999px;border:1px solid var(--a-line);background:var(--a-card);color:var(--a-ink);cursor:pointer;white-space:nowrap}
+#places button[aria-pressed="true"]{background:var(--a-wind);border-color:transparent;color:#fff}
+#places button:focus-visible,#places input:focus-visible{outline:3px solid var(--a-sun);outline-offset:-3px}
+.ple{margin-top:8px;padding:14px 16px;background:var(--a-card);border:1px solid var(--a-line);border-radius:16px}
+.ple[hidden]{display:none}
+.ple label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+.ple input{width:100%;font:16px var(--a-body);padding:9px 12px;border-radius:10px;border:1px solid var(--a-line);background:var(--a-card2);color:var(--a-ink)}
+.ple ul{list-style:none;margin:8px 0 0;padding:0}
+.ple li{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--a-line);padding:5px 0}
+.ple li:first-child{border-top:0}
+#places .ple li button.hit{flex:1;min-width:0;text-align:left;white-space:normal;border:0;border-radius:8px;background:none;padding:7px 4px}
+.ple small{display:block;font-weight:500;font-size:12.5px;color:var(--a-ink2)}
+.ple .msg{font-size:13px;color:var(--a-ink2);margin-top:8px}
+.ple h3{margin:14px 0 0;font-size:14px}
+`;
+var st6=document.createElement("style");st6.textContent=PLCSS;document.head.appendChild(st6);
+function placeStep(k){
+  var ids=["home"].concat(savedPlaces().map(function(p){return String(p.id)})), i=ids.indexOf(String(PLACE.id));
+  if(ids.length>1) goPlace(ids[(i+k+ids.length)%ids.length]);
+}
+function initPlaces(){
+  var saved=savedPlaces(), box=document.createElement("div"), hits=[], seq=0, tm=null;
+  box.id="places"; $("warn").parentNode.insertBefore(box,$("warn"));
+  var chip=function(p){ return '<button type="button" data-go="'+esc(p.id)+'" aria-pressed="'+(String(p.id)===String(PLACE.id))+'">'+esc(p.n)+'</button>'; };
+  var arrow=function(k,t,l){ return saved.length?'<button type="button" data-step="'+k+'" aria-label="'+l+'">'+t+'</button>':''; };
+  box.innerHTML='<div class="plb">'+arrow(-1,"◀","Voriger Ort")+'<div class="list" role="group" aria-label="Ort wählen">'+[HOMEP].concat(saved).map(chip).join("")+'</div>'+arrow(1,"▶","Nächster Ort")+
+    '<button type="button" id="plEdit" aria-expanded="false" aria-controls="plBox" aria-label="Orte bearbeiten">'+(saved.length?'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/><path d="M14.5 6.5l3 3"/></svg>':"+ Ort")+'</button></div>'+
+    '<div class="ple" id="plBox" hidden><label for="plQ">Ort hinzufügen</label><input id="plQ" type="search" autocomplete="off" placeholder="z. B. Palma de Mallorca"><ul id="plHits"></ul><div class="msg" id="plMsg" role="status"></div><div id="plSaved"></div></div>';
+  var on=box.querySelector('[aria-pressed="true"]'), list=box.querySelector(".list"); if(on) list.scrollLeft=on.offsetLeft-list.offsetLeft-20;
+  function msg(t){ $("plMsg").textContent=t; }
+  function showSaved(){
+    var a=savedPlaces();
+    $("plSaved").innerHTML=a.length?'<h3>Gespeicherte Orte</h3><ul>'+a.map(function(p){ return '<li><span>'+esc(p.n)+'<small>'+esc(p.r||"")+'</small></span><button type="button" data-del="'+esc(p.id)+'" aria-label="'+esc(p.n)+' entfernen">Entfernen</button></li>'; }).join("")+'</ul>':'';
+  }
+  showSaved();
+  function search(q){
+    var my=++seq; hits=[]; $("plHits").innerHTML="";
+    if(q.length<2){ msg(""); return; }
+    msg("Suche …");
+    fetch("https://geocoding-api.open-meteo.com/v1/search?count=8&language=de&name="+encodeURIComponent(q)).then(function(x){ if(!x.ok) throw new Error(x.status); return x.json(); }).then(function(j){
+      if(my!==seq) return;
+      hits=(j.results||[]).map(function(x){ return {id:x.id,n:x.name,r:[x.admin1,x.country].filter(Boolean).join(", "),lat:x.latitude,lon:x.longitude,tz:x.timezone}; }).filter(validPlace);
+      msg(hits.length?"":"Kein Ort gefunden.");
+      $("plHits").innerHTML=hits.map(function(p,i){ return '<li><button type="button" class="hit" data-add="'+i+'">'+esc(p.n)+'<small>'+esc(p.r)+'</small></button></li>'; }).join("");
+    }).catch(function(){ if(my===seq) msg("Die Ortssuche ist gerade nicht erreichbar."); });
+  }
+  $("plQ").addEventListener("input",function(){ var q=this.value.trim(); clearTimeout(tm); tm=setTimeout(function(){ search(q); },300); });
+  box.addEventListener("click",function(e){
+    var b=e.target.closest("button"); if(!b) return;
+    if(b.id==="plEdit"){ var o=$("plBox").hidden; $("plBox").hidden=!o; b.setAttribute("aria-expanded",o); if(o) $("plQ").focus(); return; }
+    if(b.dataset.go){ if(b.dataset.go!==String(PLACE.id)) goPlace(b.dataset.go); return; }
+    if(b.dataset.step){ placeStep(+b.dataset.step); return; }
+    if(b.dataset.add){
+      var p=hits[+b.dataset.add], a=savedPlaces();
+      if(!a.some(function(x){ return x.id===p.id; })){
+        if(a.length>=MAXP){ msg("Es sind höchstens "+MAXP+" Orte möglich. Bitte zuerst einen entfernen."); return; }
+        a.push(p); if(!storePlaces(a)){ msg("Der Ort konnte nicht gespeichert werden. Im privaten Modus sperrt der Browser den Speicher."); return; }
+      }
+      goPlace(p.id); return;
+    }
+    if(b.dataset.del){
+      storePlaces(savedPlaces().filter(function(x){ return String(x.id)!==b.dataset.del; }));
+      try{ localStorage.removeItem("prog_grid_v2:"+b.dataset.del); }catch(x){}
+      if(b.dataset.del===String(PLACE.id)){ goPlace("home"); return; }
+      box.remove(); initPlaces(); $("plEdit").click();
+    }
+  });
+  if(!HOME){
+    document.title="Vorhersage "+PLACE.n;
+    var sub=document.querySelector(".top .sub"); if(sub) sub.textContent=PLACE.n+(PLACE.r?" ("+PLACE.r+")":"")+" · Vorhersage, Karte, Sonne und Mond";
+  }
+}
+// Wischen über die obere Kachel: nach rechts = voriger, nach links = nächster Ort (wie in der Statistik)
+(function(){
+  var sw=null, el=$("hourly");
+  el.addEventListener("touchstart",function(e){ sw=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()}:null; },{passive:true});
+  el.addEventListener("touchend",function(e){
+    if(!sw) return;
+    var t=e.changedTouches[0], dx=t.clientX-sw.x, dy=t.clientY-sw.y, fast=Date.now()-sw.t<700; sw=null;
+    if(fast&&Math.abs(dx)>=60&&Math.abs(dx)>=2*Math.abs(dy)) placeStep(dx>0?-1:1);
+  },{passive:true});
+})();
+window.addEventListener("hashchange",function(){ location.reload(); });
+
+try{ initPlaces(); renderOutlook(); loadForecast(); loadWarn(); }
 catch(e){ var box=$("outlook"); if(box) box.innerHTML='<div class="olnote" style="padding:12px">Vorhersage-Modul: Fehler beim Start ('+esc(e&&e.message?e.message:e)+')</div>'; }
 setInterval(loadForecast,30*60*1000); setInterval(loadWarn,10*60*1000);
 document.addEventListener("visibilitychange",function(){ if(!document.hidden){ loadWarn(); if(Date.now()-lastFc>10*60*1000) loadForecast(); if(Date.now()-lastArc>10*60*1000) loadArchive(); } });
