@@ -206,6 +206,7 @@ footer a{color:inherit}
     Jahreswerte vor Beginn des Archivs und an Tagen mit zu wenigen Messungen: Modelldaten (ERA5) von
     <a href="https://open-meteo.com/" target="_blank" rel="noopener" style="color:inherit">Open-Meteo</a> für Wincheringen, keine Stationsmessung.
     Die Sonnenenergie des Modells wird je Monat an den eigenen Solarsensor angeglichen, sobald es dafür genug gemeinsame Tage gibt.
+    Der Zeitraum 01.01. bis 08.11.2025 ist im Archiv mit Modelldaten gefüllt; Wind und Böen sind dort auf das Niveau der Station umgerechnet und nur ein grober Anhalt.
   </footer>
 </div>
 
@@ -593,6 +594,11 @@ footer a{color:inherit}
     stat.textContent = "Summe " + num(sum, 1) + " L/qm · Tagessummen";
   }
 
+  // Modelltage im Archiv (Lücken, gefüllt mit Open-Meteo) haben n = 0
+  function modelDays(rows){ return rows.filter(function(r){ return r.n === 0; }).length; }
+  function modelNote(k, all){ return k === all ? "Alle Tageswerte in diesem Zeitraum sind Modelldaten (Open-Meteo), keine Messwerte deiner Station."
+                                               : k + " von " + all + " Tagen sind Modelldaten (Open-Meteo), keine Messwerte deiner Station."; }
+
   function loadVerlauf(){
     var range = state.range;
     setStatus("Lädt …");
@@ -602,9 +608,10 @@ footer a{color:inherit}
       return getJson("/api/daily?from=" + w.from + "&to=" + w.last).then(function(res){
         if (range !== state.range || end !== state.end) return;
         state.cal = calBuckets(res.rows, w);
-        var c = state.cal;
+        var c = state.cal, k = modelDays(res.rows);
         if (!c.have) notice("Für diesen Zeitraum gibt es keine Tageswerte im Archiv.");
-        else if (c.have < c.want) notice("Für " + (c.want - c.have) + " von " + c.want + " Tagen liegen keine Messwerte vor. Summen fallen dort zu niedrig aus.");
+        else if (c.have < c.want) notice("Für " + (c.want - c.have) + " von " + c.want + " Tagen liegen keine Messwerte vor. Summen fallen dort zu niedrig aus." + (k ? " " + modelNote(k, res.rows.length) : ""));
+        else if (k) notice(modelNote(k, res.rows.length));
         else if (!$("notice").dataset.keep) notice(null);
         renderVerlauf();
         setStatus(c.have + " Tage mit Daten");
@@ -619,7 +626,7 @@ footer a{color:inherit}
       state.series = res[0];
       state.daily = range !== "24h" ? res[1] : null;
       state.hourly = range === "24h" ? res[1] : null;
-      if (!state.series.rows.length){ notice(end ? "Für diesen Zeitraum gibt es keine 5-Minuten-Messwerte (Archiv ab 15.10.2026). Bei 7 und 30 Tagen zeigen Niederschlag, Wind und Sonne trotzdem die Tageswerte." : "Noch keine Daten im Archiv. Die Aufzeichnung startet mit dem ersten 5-Minuten-Abruf des Workers."); }
+      if (!state.series.rows.length){ notice(end ? "Für diesen Zeitraum gibt es keine 5-Minuten-Messwerte (Archiv ab 15.10.2026). Bei 7 und 30 Tagen zeigen Niederschlag, Wind und Sonne trotzdem die Tageswerte." + (state.daily && modelDays(state.daily.rows) ? " " + modelNote(modelDays(state.daily.rows), state.daily.rows.length) : "") : "Noch keine Daten im Archiv. Die Aufzeichnung startet mit dem ersten 5-Minuten-Abruf des Workers."); }
       else if (!$("notice").dataset.keep){ notice(null); }
       renderVerlauf();
       var last = state.series.rows.length ? state.series.rows[state.series.rows.length-1].t : null;
@@ -680,7 +687,8 @@ footer a{color:inherit}
 
     // Monatsvergleich
     $("monthTitle").textContent = M.label + " je Monat (" + AGG_WORD[M.agg] + ", " + M.unit + ")";
-    $("monthStat").textContent = "Jedes Jahr eine Farbe";
+    var mod = years.filter(function(y){ return modelDays(byYear[y]); });
+    $("monthStat").textContent = "Jedes Jahr eine Farbe" + (mod.length ? " · " + mod.join(", ") + " enthält Modelldaten (siehe Tabelle unten)" : "");
     var monthSets = years.map(function(y, i){
       var data = [];
       for (var m = 0; m < 12; m++){
@@ -723,7 +731,7 @@ footer a{color:inherit}
       var best = null;
       list.forEach(function(r){ if (has(r[M.peak]) && (!best || r[M.peak] > best[M.peak])) best = r; });
       var peakTxt = best ? num(best[M.peak], M.peakDig) + " " + (M.peak === "rain_mm" ? "mm" : M.peak === "solar_kwh" ? "kWh/m²" : M.peak === "temp_max" ? "°C" : "km/h") + '<span class="d">' + best.day.slice(8,10) + "." + best.day.slice(5,7) + ".</span>" : "–";
-      return "<tr><td>" + y + "</td><td>" + nv(total, M) + "</td><td>" + list.length + "</td><td>" + peakTxt + "</td></tr>";
+      return "<tr><td>" + y + "</td><td>" + nv(total, M) + "</td><td>" + list.length + (modelDays(list) ? '<span class="d">davon ' + modelDays(list) + " Modell</span>" : "") + "</td><td>" + peakTxt + "</td></tr>";
     }).join("");
   }
 
